@@ -1,4 +1,4 @@
-# AGY-Hermes OpenAI-Compatible Bridge (`v2.0.0`)
+# AGY-Hermes OpenAI-Compatible Bridge (`v2.1.0`)
 
 Hardened loopback OpenAI-compatible HTTP gateway bridging **Hermes Agent**, **Zoth Studio**, and local developer tools to the authenticated **Antigravity CLI (`agy`)** runtime on `127.0.0.1:18000`.
 
@@ -9,6 +9,7 @@ Hardened loopback OpenAI-compatible HTTP gateway bridging **Hermes Agent**, **Zo
 - Exposes OpenAI-compatible endpoints (`/v1/models`, `/v1/models/{id}`, `/v1/chat/completions`, `/chat/completions`) and Ollama-compatible discovery routes (`/api/tags`, `/api/show`) over loopback `127.0.0.1:18000`.
 - Dynamically discovers the full live **27-model** Antigravity catalog (`gemini-4-neon-*`, `gemini-4-carbon-*`, `gemini-4-argon-*`, `gemini-4-hydrogen-*`, `gemini-pro-orchestrator*`, `gemini-3.8-flash-*`, `claude-opus-5-5-*`, `claude-sonnet-5-5-*`, `gpt-oss-120b-medium`) via `agy models` with a 300-second TTL cache and built-in fallback.
 - Serves a **zero-egress, dual-theme Operator Cockpit** (Editorial Ivory Light + Obsidian Dark) at `GET /` and an **offline OpenAPI Explorer** at `GET /docs` with zero external CDN or Google Fonts requests.
+- Cockpit model cards ship per-model **Copy Link** buttons (`?model=<id>` deep links with one-shot prefill, catalog-match validation, 200-char cap).
 - Provides a first-class ZothOS CLI (`agy-hermes-proxy serve|status|models|doctor|--version`) and a hardened `systemd --user` service packaged directly into ZothOS ISO chroots.
 
 ---
@@ -44,7 +45,7 @@ Hardened loopback OpenAI-compatible HTTP gateway bridging **Hermes Agent**, **Zo
 - `GET /` — Zero-egress dual-theme Operator Cockpit (`?theme=light|dark`, live model search, copyable `curl`/Hermes snippets; returns JSON metadata when `Accept: application/json` is preferred).
 - `GET /docs` — Offline OpenAPI 3.1 Explorer powered by local `/openapi.json` (zero CDN requests).
 - `GET /health` & `HEAD /health` — Health & runtime status (`200 OK`, `HEAD` returns `0 B`).
-- `GET /version` — Unified service version (`{"version": "2.0.0"}`).
+- `GET /version` — Unified service version (`{"version": "2.1.0"}`).
 - `GET /metrics` — Runtime counters (uptime, requests, completions, errors, concurrency, cached models).
 - `GET /v1/models`, `/models`, `/api/v1/models`, `/v1/models/{id}` — Live 27-model catalog.
 - `POST /v1/chat/completions`, `/chat/completions` — OpenAI Chat Completions (streaming & non-streaming).
@@ -66,7 +67,7 @@ agy-hermes-proxy models --port 18000
 # Run manually on loopback
 agy-hermes-proxy serve --host 127.0.0.1 --port 18000
 
-# Legacy compatibility shim (also runs v2.0.0)
+# Legacy compatibility shim (also runs v2.1.0)
 python3 ~/.hermes/agy_hermes_proxy.py --port 18000
 
 # Manage hardened systemd --user service

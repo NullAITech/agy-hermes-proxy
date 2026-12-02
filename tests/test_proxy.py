@@ -1,4 +1,4 @@
-"""Comprehensive offline pytest suite for agy-hermes-proxy v2.0.0 (zero real LLM quota spent)."""
+"""Comprehensive offline pytest suite for agy-hermes-proxy v2.1.0 (zero real LLM quota spent)."""
 
 from __future__ import annotations
 
@@ -342,7 +342,7 @@ def test_health_head_version_metrics_and_dynamic_27_models(mock_agy_bin):
             assert h.status_code == 200
             hj = h.json()
             assert hj["status"] == "ok"
-            assert hj["version"] == __version__ == "2.0.0"
+            assert hj["version"] == __version__ == "2.1.0"
             assert hj["agy_available"] is True
             assert hj["agy_version"] == "1.5.18-mock"
             assert hj["models_count"] == 27
@@ -355,12 +355,12 @@ def test_health_head_version_metrics_and_dynamic_27_models(mock_agy_bin):
 
             v = await client.get("/version")
             assert v.status_code == 200
-            assert v.json() == {"version": "2.0.0"}
+            assert v.json() == {"version": "2.1.0"}
 
             oas = await client.get("/openapi.json")
             assert oas.status_code == 200
             oas_json = oas.json()
-            assert oas_json["info"]["version"] == "2.0.0"
+            assert oas_json["info"]["version"] == "2.1.0"
             assert "ChatCompletionRequest" in oas_json["components"]["schemas"]
 
             met = await client.get("/metrics")
@@ -634,7 +634,7 @@ def test_zero_egress_cockpit_and_offline_docs(mock_agy_bin):
 
             r_json = await client.get("/", headers={"Accept": "application/json"})
             assert r_json.status_code == 200
-            assert r_json.json()["version"] == "2.0.0"
+            assert r_json.json()["version"] == "2.1.0"
 
             r_docs = await client.get("/docs")
             assert r_docs.status_code == 200
@@ -650,7 +650,7 @@ def test_cli_subcommands_version_status_models_doctor(mock_agy_bin, capsys):
     with pytest.raises(SystemExit) as exc:
         cli_main(["--version"])
     assert exc.value.code == 0
-    assert "agy-hermes-proxy 2.0.0" in capsys.readouterr().out
+    assert "agy-hermes-proxy 2.1.0" in capsys.readouterr().out
 
     port = _free_port()
     app = create_app()
@@ -658,7 +658,7 @@ def test_cli_subcommands_version_status_models_doctor(mock_agy_bin, capsys):
     try:
         assert cli_main(["status", "--port", str(port), "--json"]) == 0
         st = json.loads(capsys.readouterr().out)
-        assert st["version"] == "2.0.0"
+        assert st["version"] == "2.1.0"
         assert st["models_count"] == 27
 
         assert cli_main(["models", "--port", str(port), "--json"]) == 0
@@ -669,7 +669,7 @@ def test_cli_subcommands_version_status_models_doctor(mock_agy_bin, capsys):
         doc = json.loads(capsys.readouterr().out)
         assert doc["ok"] is True
         assert doc["proxy_online"] is True
-        assert doc["proxy_version"] == "2.0.0"
+        assert doc["proxy_version"] == "2.1.0"
     finally:
         server.should_exit = True
         thread.join(timeout=5)

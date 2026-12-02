@@ -1,7 +1,7 @@
 """
 Hardened loopback OpenAI-compatible bridge to the Antigravity CLI (`agy`).
 
-Security & operational guarantees (v2.0.0):
+Security & operational guarantees (v2.1.0):
 - Strict loopback Host header allowlist (blocks DNS rebinding on every route).
 - Strict loopback Origin allowlist with parsed scheme/host/port validation,
   Vary: Origin, no wildcard reflection, no Access-Control-Allow-Credentials.

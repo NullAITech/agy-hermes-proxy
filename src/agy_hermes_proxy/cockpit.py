@@ -347,6 +347,11 @@ html, body {
   min-width: 0;
 }
 
+.model-card.linked {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
 .model-meta {
   min-width: 0;
 }
@@ -725,6 +730,33 @@ def render_cockpit_html(
   (function () {{
     var models = {models_json};
     var activeFamily = "all";
+    var linkedModel = null;
+    var modelLinkConsumed = false;
+
+    function modelLinkFor(id) {{
+      return window.location.origin + window.location.pathname + "?model=" + encodeURIComponent(String(id || "").slice(0, 200));
+    }}
+
+    function applyModelFromURL() {{
+      if (modelLinkConsumed) return;
+      modelLinkConsumed = true;
+      var params = null;
+      try {{ params = new URLSearchParams(window.location.search); }} catch (e) {{ return; }}
+      var want = params.get("model");
+      if (!want) return;
+      want = String(want).slice(0, 200);
+      var hit = null;
+      for (var i = 0; i < models.length; i++) {{
+        if (String(models[i].id || "") === want) {{ hit = String(models[i].id); break; }}
+      }}
+      if (!hit) return;
+      linkedModel = hit;
+      activeFamily = "all";
+      document.querySelectorAll(".filter-btn").forEach(function (b) {{
+        b.setAttribute("aria-pressed", (b.getAttribute("data-family") || "all") === "all" ? "true" : "false");
+      }});
+      searchEl.value = hit;
+    }}
     var grid = document.getElementById("modelGrid");
     var searchEl = document.getElementById("modelSearch");
     var visibleCountEl = document.getElementById("visibleCount");
@@ -779,9 +811,21 @@ def render_cockpit_html(
         btn.type = "button";
         btn.className = "copy-mini";
         btn.textContent = "Copy ID";
+        btn.setAttribute("aria-label", "Copy model ID " + String(m.id || ""));
         btn.addEventListener("click", function () {{ copyText(m.id, btn); }});
+        var linkBtn = document.createElement("button");
+        linkBtn.type = "button";
+        linkBtn.className = "copy-mini";
+        linkBtn.textContent = "Link";
+        linkBtn.setAttribute("aria-label", "Copy shareable link to model " + String(m.id || ""));
+        linkBtn.addEventListener("click", function () {{ copyText(modelLinkFor(m.id), linkBtn); }});
+        if (linkedModel !== null && String(m.id || "") === linkedModel) {{
+          card.classList.add("linked");
+          card.setAttribute("id", "linkedModelCard");
+        }}
         card.appendChild(meta);
         card.appendChild(btn);
+        card.appendChild(linkBtn);
         grid.appendChild(card);
       }});
     }}
@@ -796,7 +840,10 @@ def render_cockpit_html(
       }});
     }});
 
-    searchEl.addEventListener("input", renderModels);
+    searchEl.addEventListener("input", function () {{
+      linkedModel = null;
+      renderModels();
+    }});
 
     document.querySelectorAll("[data-copy-target]").forEach(function (btn) {{
       btn.addEventListener("click", function () {{
@@ -850,7 +897,12 @@ def render_cockpit_html(
     }}
 
     document.getElementById("refreshBtn").addEventListener("click", refreshLive);
+    applyModelFromURL();
     renderModels();
+    setTimeout(function () {{
+      var el = document.getElementById("linkedModelCard");
+      if (el && el.scrollIntoView) el.scrollIntoView({{ block: "center" }});
+    }}, 400);
   }})();
   </script>
 </body>
